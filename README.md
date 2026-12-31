@@ -78,6 +78,10 @@ Collections, tags, favorites, pins, duplicates and trash. Search covers names, t
 inside images. Select two images to compare them, or several to convert, resize and export together.
 Exports: PNG, JPEG, HEIC, WebP (lossless), TIFF and PDF.
 
+To keep the library somewhere else, choose **File > Choose Library Folder…** or go to Settings > Library. An empty folder
+moves your library there; a folder that already has a library opens that one. The app restarts to make the change, and the
+old copy goes to the Trash once the new one is checked. **Import…** (⌘O) adds existing images.
+
 ## Code
 
 - `Sources/ShotCore`: rendering, scroll stitching, text reading, file formats. No UI. Tested by `./Scripts/test.sh`.

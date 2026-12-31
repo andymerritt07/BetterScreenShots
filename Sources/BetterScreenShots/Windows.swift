@@ -155,8 +155,9 @@ enum Windows {
         return panel.runModal() == .OK ? panel.urls : nil
     }
 
-    static func chooseFolder(startingAt folder: URL) -> URL? {
+    static func chooseFolder(startingAt folder: URL, message: String = "") -> URL? {
         let panel = NSOpenPanel()
+        panel.message = message
         panel.canChooseDirectories = true
         panel.canChooseFiles = false
         panel.canCreateDirectories = true

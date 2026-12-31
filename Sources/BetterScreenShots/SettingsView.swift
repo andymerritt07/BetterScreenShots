@@ -98,13 +98,24 @@ struct SettingsView: View {
         } footer: { Text(settings.naming == .descriptive ? "Uses the window title, or the largest text in the picture." : "For example, Safari 2026-01-28 at 10.24.05.") }
     }
 
-    private var library: some View {
+    @ViewBuilder private var library: some View {
+        Section {
+            LabeledContent("Library folder") {
+                HStack {
+                    Text(LibraryLocation.label(Library.shared.root)).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle).help(Library.shared.root.path)
+                    Button("Choose…") { LibraryLocation.choose() }
+                }
+            }
+            HStack {
+                Button("Show in Finder") { NSWorkspace.shared.open(Library.shared.root) }
+                if !LibraryLocation.isStandard { Button("Use standard location") { LibraryLocation.useStandard() } }
+            }
+        } footer: { Text("Choose an empty folder to move your library there, or a folder with a library in it to open that one. The app restarts to make the change.") }
         Section {
             Picker("Keep images", selection: $settings.keepDays) {
                 Text("Forever").tag(0)
                 ForEach([7, 30, 90], id: \.self) { Text("\($0) days").tag($0) }
             }
-            Button("Show library files in Finder") { NSWorkspace.shared.open(Library.shared.root) }
         } footer: { Text("Older images move to the trash, except favorites, pinned images and anything in a collection. The trash is emptied after 30 days.") }
     }
 }

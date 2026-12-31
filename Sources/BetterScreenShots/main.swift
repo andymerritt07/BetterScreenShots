@@ -4,7 +4,22 @@ import SwiftUI
 final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var statusItem: NSStatusItem?
 
+    /// False until the library folder is settled; nothing may touch the library before then.
+    private var isReady = false
+    private var waitingURLs: [URL] = []
+
     func applicationDidFinishLaunching(_ notification: Notification) {
+        // Opening the app shows the app. Starting with the Mac stays quiet in the menu bar.
+        let event = NSAppleEventManager.shared().currentAppleEvent
+        let atLogin = event?.eventID == kAEOpenApplication && event?.paramDescriptor(forKeyword: keyAEPropData)?.enumCodeValue == keyAELaunchedAsLogInItem
+        Task {
+            let message = await LibraryLocation.prepare()
+            start(atLogin: atLogin)
+            if let message { Toast.show(message, symbol: "folder") }
+        }
+    }
+
+    private func start(atLogin: Bool) {
         NSApp.mainMenu = makeMainMenu()
         NSApp.appearance = Settings.shared.look.appearance
 
@@ -20,9 +35,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         HotKeyCenter.shared.start()
         Library.shared.tidy()
         Pins.restore()
-        // Opening the app shows the app. Starting with the Mac stays quiet in the menu bar.
-        let event = NSAppleEventManager.shared().currentAppleEvent
-        let atLogin = event?.eventID == kAEOpenApplication && event?.paramDescriptor(forKeyword: keyAEPropData)?.enumCodeValue == keyAELaunchedAsLogInItem
+        isReady = true
+        if !waitingURLs.isEmpty { Studio.shared.add(waitingURLs); waitingURLs = [] }
         if !atLogin { Windows.showLibrary() }
         if !CaptureService.hasPermission { PermissionWindow.show() }
     }
@@ -62,17 +76,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
-        if !hasVisibleWindows { Windows.showLibrary() }
+        if isReady, !hasVisibleWindows { Windows.showLibrary() }
         return true
     }
 
     func application(_ application: NSApplication, open urls: [URL]) {
-        Studio.shared.add(urls)
+        if isReady { Studio.shared.add(urls) } else { waitingURLs += urls }
     }
 
     /// Edits save a moment after each change; don't quit inside that moment.
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
-        guard Windows.hasUnsavedEditors else { return .terminateNow }
+        guard isReady, Windows.hasUnsavedEditors else { return .terminateNow }
         Task {
             await Windows.saveEditors()
             NSApp.reply(toApplicationShouldTerminate: true)
@@ -126,7 +140,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         add("File", [
             actionItem("Quick Capture", key: "n") { Self.showQuickPanel() },
             actionItem("Open Library", key: "l") { Windows.showLibrary() },
-            item("Import…", #selector(ActionWindow.openDocument(_:)), "o"), .separator(),
+            item("Import…", #selector(ActionWindow.openDocument(_:)), "o"),
+            actionItem("Choose Library Folder…") { LibraryLocation.choose() }, .separator(),
             item("Save to Folder", #selector(ActionWindow.saveDocument(_:)), "s"),
             item("Export…", #selector(ActionWindow.saveDocumentAs(_:)), "e"), .separator(),
             item("Close", #selector(NSWindow.performClose(_:)), "w"),

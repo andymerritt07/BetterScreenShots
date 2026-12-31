@@ -73,7 +73,7 @@ nonisolated struct ShotCollection: Codable, Identifiable, Hashable, Sendable {
     var name: String
 }
 
-/// Everything captured, kept as plain files in Application Support. Originals are never changed,
+/// Everything captured, kept as plain files in the library folder. Originals are never changed,
 /// except by "Redact permanently", which exists to do exactly that.
 @Observable
 final class Library {
@@ -93,9 +93,7 @@ final class Library {
     static let shareRoot = URL.temporaryDirectory.appending(path: "BetterScreenShots")
 
     private init() {
-        // The override keeps test runs away from the real library.
-        root = ProcessInfo.processInfo.environment["BSS_LIBRARY"].map { URL(filePath: $0) }
-            ?? URL.applicationSupportDirectory.appending(path: "BetterScreenShots/Library")
+        root = LibraryLocation.current
         try? FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
         let folders = (try? FileManager.default.contentsOfDirectory(at: root, includingPropertiesForKeys: nil)) ?? []
         shots = folders.compactMap { folder in

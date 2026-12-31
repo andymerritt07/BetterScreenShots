@@ -1,6 +1,28 @@
 # BetterScreenShots
 
-A native Mac app for taking, editing and keeping screenshots. Everything stays on this Mac.
+A native Mac app for taking, editing and keeping screenshots. Everything stays on your Mac.
+
+![The Library, with collections, tags and text found inside images](docs/library.png)
+
+**Edit:** arrows, shapes, text, numbered steps, blur and permanent redaction, without changing the original.
+
+![The Editing Studio with a box, numbered steps, an arrow and a hidden address](docs/editor.png)
+
+**Quick Capture:** a small panel under the menu bar icon.
+
+<img src="docs/quick-capture.png" width="384" alt="The Quick Capture panel">
+
+## Download
+
+Get `BetterScreenShots.zip` from [Releases](https://github.com/andymerritt07/BetterScreenShots/releases/latest). Needs macOS 26.
+
+1. Unzip it and move the app to Applications.
+2. Open it. The app isn't registered with Apple, so macOS blocks it the first time. Go to System Settings >
+   Privacy & Security, scroll down, and click **Open Anyway**.
+3. Turn on BetterScreenShots under Screen & System Audio Recording when it asks, then reopen the app.
+
+After installing an update, macOS asks for step 3 again. If the switch is already on but the app keeps asking,
+remove BetterScreenShots from that list with the minus button, then add it again.
 
 ## Build
 
@@ -10,8 +32,11 @@ A native Mac app for taking, editing and keeping screenshots. Everything stays o
 
 Then move `dist/BetterScreenShots.app` to Applications. Needs macOS 26 and Xcode or Apple's Command Line Tools.
 
-The app is signed without a certificate, so macOS asks for Screen Recording again after each rebuild.
-Set `SIGN_IDENTITY` to a signing certificate to avoid that.
+macOS ties the Screen Recording permission to the app's signature. The build script signs with `SIGN_IDENTITY` if set,
+or a certificate named "BetterScreenShots Local Signing" in your keychain. With neither, macOS asks again after each rebuild.
+
+To make the version for other people, run `./Scripts/build-share.sh`. It builds `.build/share/BetterScreenShots.zip` for
+Apple and Intel Macs with no certificate, and leaves `dist` alone.
 
 ## Capture
 

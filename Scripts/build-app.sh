@@ -21,6 +21,10 @@ if [ -n "${BUNDLE_ID:-}" ]; then
   plutil -replace CFBundleName -string "BSS Test" "$APP/Contents/Info.plist"
   plutil -replace CFBundleDisplayName -string "BSS Test" "$APP/Contents/Info.plist"
 fi
-# With no signing identity, macOS asks for screen recording again after each rebuild.
+# A steady signature lets macOS keep the Screen Recording permission between builds. Uses SIGN_IDENTITY,
+# else the local certificate if this Mac has it, else no certificate (then macOS asks again after each build).
+if [ -z "${SIGN_IDENTITY:-}" ]; then
+  SIGN_IDENTITY=$(security find-identity -p codesigning | awk '/"BetterScreenShots Local Signing"/ { print $2; exit }')
+fi
 codesign --force --sign "${SIGN_IDENTITY:--}" "$APP"
 echo "Built $APP"

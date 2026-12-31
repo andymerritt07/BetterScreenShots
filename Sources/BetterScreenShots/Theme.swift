@@ -287,12 +287,12 @@ struct BrandSwitch: ToggleStyle {
     var showsLabel = true
     var isSmall = false
     func makeBody(configuration: Configuration) -> some View {
-        let h: CGFloat = isSmall ? 18 : 22, w: CGFloat = isSmall ? 32 : 40
+        let h: CGFloat = isSmall ? 16 : 22, w: CGFloat = isSmall ? 28 : 40
         HStack {
             if showsLabel { configuration.label; Spacer() }
             Button { withAnimation(Theme.quick) { configuration.isOn.toggle() } } label: {
                 Capsule().fill(configuration.isOn ? AnyShapeStyle(Theme.capture) : AnyShapeStyle(.primary.opacity(0.24))).frame(width: w, height: h)
-                    .overlay(alignment: configuration.isOn ? .trailing : .leading) { Circle().fill(.white).shadow(color: .black.opacity(0.35), radius: 1.5, y: 1).padding(2.5) }
+                    .overlay(alignment: configuration.isOn ? .trailing : .leading) { Circle().fill(.white).shadow(color: .black.opacity(0.35), radius: 1.5, y: 1).padding(isSmall ? 2 : 2.5) }
                     .contentShape(.rect)
             }
             .buttonStyle(.plain)

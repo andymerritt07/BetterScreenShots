@@ -92,7 +92,7 @@ final class QuickPanel: NSPanel {
     let model = QuickModel()
 
     init() {
-        super.init(contentRect: CGRect(x: 0, y: 0, width: 612, height: 280), styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView, .nonactivatingPanel], backing: .buffered, defer: false)
+        super.init(contentRect: CGRect(x: 0, y: 0, width: 384, height: 170), styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView, .nonactivatingPanel], backing: .buffered, defer: false)
         titlebarAppearsTransparent = true
         titleVisibility = .hidden
         title = "Quick Capture"
@@ -125,11 +125,11 @@ final class QuickPanel: NSPanel {
     /// Lines the window buttons up with the logo.
     func placeButtons() {
         guard let bar = standardWindowButton(.closeButton)?.superview?.superview, let frameView = bar.superview else { return }
-        bar.frame = CGRect(x: 0, y: frameView.bounds.height - 46, width: frameView.bounds.width, height: 46)
+        bar.frame = CGRect(x: 0, y: frameView.bounds.height - 34, width: frameView.bounds.width, height: 34)
         for (i, kind) in [ButtonType.closeButton, .miniaturizeButton, .zoomButton].enumerated() {
             guard let b = standardWindowButton(kind) else { continue }
             b.isEnabled = true
-            b.setFrameOrigin(CGPoint(x: 18 + CGFloat(i) * 24, y: (46 - b.frame.height) / 2))
+            b.setFrameOrigin(CGPoint(x: 12 + CGFloat(i) * 20, y: (34 - b.frame.height) / 2))
         }
     }
     override func layoutIfNeeded() { super.layoutIfNeeded(); placeButtons() }
@@ -170,19 +170,19 @@ struct QuickCaptureView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack(spacing: Theme.s3) { Logo(size: 25); Text(AppInfo.name).font(.system(size: 18, weight: .semibold)).tracking(0.5) }
+            HStack(spacing: 6) { Logo(size: 16); Text(AppInfo.name).font(.system(size: 13, weight: .semibold)).tracking(0.3) }
                 .frame(maxWidth: .infinity)
                 .overlay(alignment: .trailing) { AppButton(title: "Settings", symbol: "gearshape", kind: .plain, iconOnly: true) { QuickCapture.close(); Windows.showSettings() } }
-                .frame(height: 46)
+                .frame(height: 34)
 
             HStack(spacing: Theme.s1) {
                 ForEach(QuickMode.allCases, id: \.self) { mode in ModeTile(mode: mode, isOn: model.mode == mode, isAvailable: model.isAvailable(mode)) { model.mode = mode } }
             }
-            .padding(6)
-            .background(.primary.opacity(0.045), in: .rect(cornerRadius: 13))
-            .overlay(RoundedRectangle(cornerRadius: 13).strokeBorder(Theme.line))
+            .padding(4)
+            .background(.primary.opacity(0.045), in: .rect(cornerRadius: 10))
+            .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(Theme.line))
 
-            Rectangle().fill(Theme.line).frame(height: 1).padding(.top, 10)
+            Rectangle().fill(Theme.line).frame(height: 1).padding(.top, 7)
 
             HStack {
                 destination("Copy to clipboard", $settings.copies)
@@ -191,28 +191,28 @@ struct QuickCaptureView: View {
                 Spacer()
                 destination("Save to library", $settings.keepsInLibrary)
             }
-            .padding(.horizontal, Theme.s3).frame(height: 48)
+            .padding(.horizontal, 2).frame(height: 32)
 
             Button { QuickCapture.run(model.mode) } label: {
-                HStack(spacing: Theme.s3) { Image(systemName: "viewfinder").font(.system(size: 20, weight: .medium)); Text("Capture").font(.system(size: 18, weight: .semibold)) }
-                    .foregroundStyle(.white).frame(width: 268, height: 46)
-                    .background(Theme.capture, in: .rect(cornerRadius: 11))
-                    .overlay(RoundedRectangle(cornerRadius: 11).strokeBorder(LinearGradient(colors: [.white.opacity(0.55), .white.opacity(0.12)], startPoint: .top, endPoint: .bottom)))
+                HStack(spacing: 6) { Image(systemName: "viewfinder").font(.system(size: 13, weight: .medium)); Text("Capture").font(.system(size: 13, weight: .semibold)) }
+                    .foregroundStyle(.white).frame(width: 150, height: 28)
+                    .background(Theme.capture, in: .rect(cornerRadius: 7))
+                    .overlay(RoundedRectangle(cornerRadius: 7).strokeBorder(LinearGradient(colors: [.white.opacity(0.55), .white.opacity(0.12)], startPoint: .top, endPoint: .bottom)))
                     .contentShape(.rect)
             }
             .buttonStyle(PressStyle()).help("Capture (Return)")
         }
-        .padding(.horizontal, Theme.s4).padding(.bottom, Theme.s4)
-        .frame(width: 612)
+        .padding(.horizontal, 10).padding(.bottom, 10)
+        .frame(width: 384)
         .background(Theme.surface.opacity(0.88)).background(.ultraThinMaterial)
         .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(.white.opacity(0.16)))
     }
 
     /// Switch first, then its name; clicking the name works too.
     private func destination(_ title: String, _ isOn: Binding<Bool>) -> some View {
-        HStack(spacing: 10) {
-            Toggle(title, isOn: isOn).toggleStyle(BrandSwitch(showsLabel: false))
-            Text(title).font(.system(size: 15)).onTapGesture { isOn.wrappedValue.toggle() }.accessibilityHidden(true)
+        HStack(spacing: 5) {
+            Toggle(title, isOn: isOn).toggleStyle(BrandSwitch(showsLabel: false, isSmall: true))
+            Text(title).font(.system(size: 11.5)).fixedSize().onTapGesture { isOn.wrappedValue.toggle() }.accessibilityHidden(true)
         }
     }
 }
@@ -226,14 +226,14 @@ private struct ModeTile: View {
 
     var body: some View {
         Button(action: choose) {
-            VStack(spacing: 9) {
-                Image(systemName: mode.symbol).font(.system(size: 28, weight: .regular)).frame(height: 32)
-                Text(mode.title).font(.system(size: 15.5, weight: .medium))
+            VStack(spacing: 4) {
+                Image(systemName: mode.symbol).font(.system(size: 17, weight: .regular)).frame(height: 20)
+                Text(mode.title).font(.system(size: 11.5, weight: .medium))
             }
-            .frame(maxWidth: .infinity).frame(height: 84)
+            .frame(maxWidth: .infinity).frame(height: 50)
             .foregroundStyle(isOn ? .white : .primary)
-            .background(isOn ? AnyShapeStyle(Theme.capture) : AnyShapeStyle(.primary.opacity(isHovered ? 0.07 : 0)), in: .rect(cornerRadius: 10))
-            .overlay { if isOn { RoundedRectangle(cornerRadius: 10).strokeBorder(.white.opacity(0.3)) } }
+            .background(isOn ? AnyShapeStyle(Theme.capture) : AnyShapeStyle(.primary.opacity(isHovered ? 0.07 : 0)), in: .rect(cornerRadius: 7))
+            .overlay { if isOn { RoundedRectangle(cornerRadius: 7).strokeBorder(.white.opacity(0.3)) } }
             .contentShape(.rect)
         }
         .buttonStyle(PressStyle())

@@ -10,11 +10,31 @@ enum Windows {
 
     static func present(_ window: ActionWindow) {
         NSApp.setActivationPolicy(.regular)
-        NSApp.activate()
         let isNew = !window.isVisible
-        window.makeKeyAndOrderFront(nil)
+        bringForward(window)
+        // Going from menu bar app to regular app takes a moment, and a request made during it can be ignored.
+        if !NSApp.isActive { Task { try? await Task.sleep(for: .milliseconds(80)); if window.isVisible { bringForward(window) } } }
         // Otherwise the search field takes the keyboard, and shortcuts with it.
         if isNew { Task { window.makeFirstResponder(nil) } }
+    }
+
+    /// A plain activate() is only a request, which macOS can turn down when the click came from the menu bar.
+    /// That left the window buried under the app in front.
+    private static func bringForward(_ window: NSWindow) {
+        if window.isMiniaturized { window.deminiaturize(nil) }
+        NSApp.activate(ignoringOtherApps: true)
+        window.makeKeyAndOrderFront(nil)
+        window.orderFrontRegardless()
+    }
+
+    /// Brings an open window to the display and desktop in use, keeping its size where it fits.
+    private static func moveHere(_ window: NSWindow) {
+        window.collectionBehavior.insert(.moveToActiveSpace)
+        let here = NSScreen.underMouse
+        guard window.isVisible, !window.styleMask.contains(.fullScreen), let there = window.screen, there != here else { return }
+        let area = here.visibleFrame
+        let size = CGSize(width: min(window.frame.width, area.width), height: min(window.frame.height, area.height))
+        window.setFrame(CGRect(x: area.midX - size.width / 2, y: area.midY - size.height / 2, width: size.width, height: size.height), display: true)
     }
 
     static func windowClosed() {
@@ -112,6 +132,7 @@ enum Windows {
             library = (window, model)
         }
         if let id { library?.model.reveal(id) }
+        moveHere(library!.window)
         present(library!.window)
     }
 
